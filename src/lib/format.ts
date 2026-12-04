@@ -1,6 +1,8 @@
 import clsx, { type ClassValue } from "clsx";
+import { twMerge } from "tailwind-merge";
 
-export const cn = (...c: ClassValue[]) => clsx(c);
+/** Join class names; later Tailwind utilities override earlier conflicting ones (e.g. w-full → w-56). */
+export const cn = (...c: ClassValue[]) => twMerge(clsx(c));
 
 export function fmtNumber(n: number | null | undefined, digits = 2): string {
   if (n === null || n === undefined || !Number.isFinite(n)) return "—";
