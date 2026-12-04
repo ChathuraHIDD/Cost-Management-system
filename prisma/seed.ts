@@ -3,11 +3,12 @@
  *  - creates the admin and finance director accounts only if they do not exist (never resets passwords)
  *  - creates default settings only if missing
  *  - loads the product catalogue only when the catalogue is empty
+ *  - creates the predefined 5 kW / 10 kW system lists if missing
  */
 import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
 import { DEFAULT_SETTINGS } from "../src/lib/settings-shared";
-import { PRODUCT_ROWS, SUPPLIERS, categoryFor, unitFor } from "./seed-products";
+import { ensureDefaultKits, importDefaultCatalogue } from "./catalogue";
 
 const prisma = new PrismaClient();
 
@@ -31,28 +32,11 @@ async function main() {
   }
 
   const count = await prisma.product.count();
-  if (count === 0) {
-    const seen = new Set<string>();
-    const data = PRODUCT_ROWS.filter(([code]) => (seen.has(code) ? false : (seen.add(code), true))).map(
-      ([code, description, detail, price]) => ({
-        code,
-        description,
-        detail,
-        supplier: SUPPLIERS[code] ?? "",
-        category: categoryFor(code),
-        unit: unitFor(code),
-        priceExclVat: price,
-      }),
-    );
-    await prisma.product.createMany({ data });
-    const created = await prisma.product.findMany({ select: { id: true, priceExclVat: true } });
-    await prisma.productHistory.createMany({
-      data: created.map((p) => ({ productId: p.id, action: "CREATED", newPrice: p.priceExclVat, reason: "Initial catalogue import" })),
-    });
-    console.log(`✓ imported ${data.length} products`);
-  } else {
-    console.log(`• catalogue has ${count} products`);
-  }
+  if (count === 0) console.log(`✓ imported ${await importDefaultCatalogue(prisma)} products`);
+  else console.log(`• catalogue has ${count} products`);
+
+  const kits = await ensureDefaultKits(prisma);
+  if (kits) console.log(`✓ created ${kits} system lists`);
 }
 
 main()

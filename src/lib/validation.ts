@@ -73,3 +73,12 @@ export const productSchema = z.object({
   unit: str(20).min(1).default("Nos"),
   priceExclVat: money,
 });
+
+export const kitSchema = z.object({
+  name: z.string().trim().min(2, "Enter a name for the list").max(60),
+  description: z.string().trim().max(300).default(""),
+  items: z
+    .array(z.object({ code: z.string().trim().min(1).max(60), qty: z.number().finite().gt(0).max(1e7) }))
+    .min(1, "The list needs at least one item")
+    .max(500),
+});

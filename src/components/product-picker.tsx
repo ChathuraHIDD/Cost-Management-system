@@ -15,6 +15,7 @@ export type CatalogProduct = {
   unit: string;
   priceExclVat: number;
   archived?: boolean;
+  updatedAt?: string;
 };
 
 function score(p: CatalogProduct, terms: string[]): number {
@@ -35,7 +36,7 @@ function score(p: CatalogProduct, terms: string[]): number {
 }
 
 /** Searchable product dropdown with keyboard navigation and category filter. */
-export function ProductPicker({ products, onPick, categories, disabled }: { products: CatalogProduct[]; onPick: (p: CatalogProduct) => void; categories: string[]; disabled?: boolean }) {
+export function ProductPicker({ products, onPick, categories, disabled, children }: { products: CatalogProduct[]; onPick: (p: CatalogProduct) => void; categories: string[]; disabled?: boolean; children?: React.ReactNode }) {
   const { fmt } = useCurrency();
   const [q, setQ] = useState("");
   const [cat, setCat] = useState("");
@@ -67,10 +68,12 @@ export function ProductPicker({ products, onPick, categories, disabled }: { prod
     list.current?.querySelector<HTMLElement>(`[data-idx="${active}"]`)?.scrollIntoView({ block: "nearest" });
   }, [active]);
 
+  // Close after each pick so the added row is visible; typing again reopens the list.
   const pick = (p: CatalogProduct) => {
     onPick(p);
     setQ("");
     setActive(0);
+    setOpen(false);
     input.current?.focus();
   };
 
@@ -85,6 +88,7 @@ export function ProductPicker({ products, onPick, categories, disabled }: { prod
           placeholder="Search products by code, name, brand or supplier…"
           className={cn(inputClass, "pl-9")}
           onFocus={() => setOpen(true)}
+          onClick={() => setOpen(true)}
           onChange={(e) => { setQ(e.target.value); setOpen(true); }}
           onKeyDown={(e) => {
             if (e.key === "ArrowDown") { e.preventDefault(); setOpen(true); setActive((a) => Math.min(a + 1, results.length - 1)); }
@@ -101,6 +105,7 @@ export function ProductPicker({ products, onPick, categories, disabled }: { prod
         <option value="">All categories</option>
         {categories.map((c) => <option key={c} value={c}>{c}</option>)}
       </select>
+      {children}
 
       {open && !disabled && (
         <div ref={list} id="product-results" role="listbox" className="scroll-thin absolute left-0 right-0 top-full z-40 mt-1.5 max-h-96 overflow-y-auto rounded-xl border border-line bg-surface p-1 shadow-2xl">

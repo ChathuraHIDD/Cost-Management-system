@@ -42,6 +42,7 @@ model User {
   failedLogins       Int       @default(0)
   lockedUntil        DateTime?
   lastLoginAt        DateTime?
+  signatureData      String? // saved signature (PNG data URL), reused when signing
   createdAt          DateTime  @default(now())
   updatedAt          DateTime  @updatedAt
 
@@ -51,6 +52,7 @@ model User {
   notifications      Notification[]
   productChanges     ProductHistory[]
   auditLogs          AuditLog[]
+  kits               Kit[]
 }
 
 model Product {
@@ -161,6 +163,7 @@ model ApprovalRequest {
   submittedBy       User           @relation("SubmittedBy", fields: [submittedById], references: [id], onDelete: Restrict)
   submittedAt       DateTime       @default(now())
   engineerNote      String         @default("")
+  engineerSignature String? // PNG data URL signed by the engineer when submitting
 
   submittedSnapshot Json
   workingSnapshot   Json
@@ -218,4 +221,16 @@ model Setting {
   key       String   @id
   value     Json
   updatedAt DateTime @updatedAt
+}
+
+/// Predefined bill-of-materials list for a type of system (e.g. 5 kW, 10 kW).
+model Kit {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  description String   @default("")
+  items       Json     @default("[]") // [{ code, qty }]
+  createdById String?
+  createdBy   User?    @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 }

@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BatteryLab Engineer Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE  formal, plain: a well-set company instruction sheet
+   IDEA   a printed two-page memo on BatteryLab letterhead
+   PICTURE none by request; the logo on the letterhead only
+   COLOUR white paper, black ink, BatteryLab orange for step numbers and rules
+   TYPE   Inter throughout
+   LAYOUT A4 pages: letterhead, title, numbered sections, footer with credit */
+:root{color-scheme:light;--ink:#141417;--muted:#55555f;--line:#e3e3e8;--brand:#d9600c;--desk:#ececf0}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--desk);color:var(--ink);font:12px/1.6 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+.sheet{width:210mm;min-height:297mm;margin:24px auto;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.08);padding:15mm 18mm 11mm;display:flex;flex-direction:column}
+.lh{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;padding-bottom:4mm;border-bottom:2px solid var(--ink)}
+.lh img{height:34px;width:auto;display:block}
+.lh span{font-size:11px;color:var(--muted);text-align:right;line-height:1.4}
+h1{font-size:22px;line-height:1.2;letter-spacing:-.01em;margin:8mm 0 2mm;font-weight:700}
+.intro{color:var(--muted);margin:0;max-width:155mm}
+.link{margin-top:4mm;border:1px solid var(--line);border-left:3px solid var(--brand);padding:8px 12px;display:flex;gap:16px;flex-wrap:wrap;align-items:baseline}
+.link b{font-size:14px}
+.link span{color:var(--muted)}
+h2{font-size:14px;font-weight:700;margin:5mm 0 2.5mm;padding-bottom:1.5mm;border-bottom:1px solid var(--line);display:flex;gap:8px;align-items:baseline}
+h2 i{font-style:normal;color:var(--brand)}
+ol,ul{margin:0;padding-left:18px}
+li{margin:0 0 1.2mm}
+li::marker{color:var(--brand);font-weight:600}
+p{margin:0 0 2mm}
+.muted{color:var(--muted)}
+table{width:100%;border-collapse:collapse;margin-top:1mm}
+th,td{text-align:left;padding:4px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;font-size:11.5px;color:var(--muted);background:#f6f6f8}
+td:first-child{white-space:nowrap;font-weight:600;width:28%}
+.formula{margin:2mm 0;padding:6px 10px;background:#f6f6f8;font-weight:600}
+.foot{margin-top:auto;padding-top:3mm;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;font-size:10.5px;color:var(--muted)}
+.foot b{color:var(--ink);font-weight:600}
+@media (max-width:840px){
+  .sheet{width:auto;min-height:0;margin:0 0 12px;padding:24px max(5vw,16px);box-shadow:none}
+  .lh{flex-wrap:wrap}.lh span{text-align:left}
+  .foot{flex-direction:column}
+  td:first-child{white-space:normal}
+}
+@page{size:A4;margin:0}
+@media print{
+  body{background:#fff}
+  .sheet{margin:0;box-shadow:none;height:297mm;break-after:page}
+  .sheet:last-child{break-after:auto}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+
+<section class="sheet">
+  <div class="lh">
+    <img src="img/logo-light.png" alt="BatteryLab, Stationary Power Systems">
+    <span>Cost Management System<br>Guide for Electrical Engineers</span>
+  </div>
+
+  <h1>Getting started with the BatteryLab Cost Management System</h1>
+  <p class="intro">All solar project costings are now prepared in this system instead of the Excel cost sheet. Prices come from one shared product list, the selling price is calculated automatically, and approvals from the Finance Director are done inside the system.</p>
+
+  <div class="link"><b>batterylab-cms.vercel.app</b><span>Works on computer and mobile phone</span></div>
+
+  <h2><i>1</i> Create your account</h2>
+  <ol>
+    <li>Open <b>batterylab-cms.vercel.app</b> and click <b>Create account</b>.</li>
+    <li>Enter your full name, a username, your email (optional) and a password. The password needs at least 8 characters, including a letter and a number.</li>
+    <li>Click <b>Create account</b>. You are signed in straight away.</li>
+  </ol>
+  <p class="muted">Keep your password private; every action is recorded under your name. After 5 wrong attempts the account is locked for 15 minutes.</p>
+
+  <h2><i>2</i> Create a project</h2>
+  <ol>
+    <li>Go to <b>Projects → New project</b>.</li>
+    <li>Enter the customer and system details (name, mobile, address, inverter, capacity in kW, panels).</li>
+    <li>Add products using the search box: type a code, name or brand and press <b>Enter</b>. Then set the quantity of each item.</li>
+    <li>Tick <b>VAT</b> for items that include 18% VAT. To apply VAT to several items at once, tick them and use the bulk VAT button.</li>
+    <li>Check the <b>Additional charges</b> (installation, transport, etc.) and change the amounts if needed.</li>
+    <li>Click <b>Create project</b>. The project gets a reference number, for example BL-2026-0001.</li>
+  </ol>
+
+  <h2><i>3</i> Choose the margin</h2>
+  <p>In <b>Final cost calculator</b>, select 20%, 25% or 30%, or enter a custom margin. Each option shows the sales price and profit. The selected margin is added to the project summary.</p>
+  <p class="formula">Selling price = Total cost ÷ (1 − margin)  ·  Example: Rs 930,000 at 20% = Rs 1,162,500</p>
+  <p>To add 18% VAT on the final price, switch on <b>Add 18% VAT to final price</b>. Save your changes before continuing.</p>
+
+  <div class="foot"><span>Designed &amp; developed by <b>BatteryLab Digital</b> · Support: batterylabdigital@gmail.com</span><span>Page 1 of 2</span></div>
+</section>
+
+<section class="sheet">
+  <div class="lh">
+    <img src="img/logo-light.png" alt="BatteryLab">
+    <span>Guide for Electrical Engineers</span>
+  </div>
+
+  <h2><i>4</i> Send for approval</h2>
+  <ol>
+    <li>Open the project and click <b>Send for approval</b>, then confirm.</li>
+    <li>The project is locked and the Finance Director is notified.</li>
+    <li>To make a change before Finance replies, click <b>Withdraw</b>. The project returns to Draft so you can edit it.</li>
+  </ol>
+
+  <h2><i>5</i> After the decision</h2>
+  <ul>
+    <li><b>Approved:</b> you receive a notification. Open the project and click <b>Approved document</b> to see the cost summary signed by the Finance Director, then use <b>Print / Save PDF</b>.</li>
+    <li><b>Declined:</b> the reason is shown on the project. Make the changes and send it for approval again.</li>
+    <li>To print a customer quotation without cost and profit details, turn off <b>Internal costing</b> on the report page.</li>
+  </ul>
+
+  <h2><i>6</i> Project status</h2>
+  <table>
+    <thead><tr><th>Status</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td>Draft</td><td>You are preparing the project and can edit it.</td></tr>
+      <tr><td>Pending</td><td>Sent to the Finance Director and waiting for a decision. Editing is locked.</td></tr>
+      <tr><td>Approved</td><td>Signed by the Finance Director. The approved document is ready to print.</td></tr>
+      <tr><td>Declined</td><td>Not approved. Read the reason, update the project and resubmit.</td></tr>
+    </tbody>
+  </table>
+
+  <h2><i>7</i> Other features</h2>
+  <table>
+    <tbody>
+      <tr><td>Products</td><td>The shared price list. Add, edit or remove products; a reason is required for every price change.</td></tr>
+      <tr><td>Product history</td><td>Every change made to products, with who changed it and why.</td></tr>
+      <tr><td>Cost calculator</td><td>A quick price check at any margin without creating a project.</td></tr>
+      <tr><td>Approval history</td><td>All your approved and declined projects.</td></tr>
+      <tr><td>Duplicate</td><td>Copies a project to start a new quotation for a similar system.</td></tr>
+      <tr><td>LKR / USD</td><td>Switch at the top of the screen. All amounts convert at the current exchange rate.</td></tr>
+    </tbody>
+  </table>
+
+  <h2><i>8</i> Good practice</h2>
+  <ul>
+    <li>Check product prices before sending a project; update the price list if a supplier price has changed.</li>
+    <li>Use the notes field for scope, assumptions and warranty terms; notes appear on the report.</li>
+    <li>Sign out when using a shared computer.</li>
+  </ul>
+
+  <h2><i>9</i> Support</h2>
+  <p>For help or to report a problem, email <b>batterylabdigital@gmail.com</b>. Please include the project reference number and a short description of the issue.</p>
+
+  <div class="foot"><span>Designed &amp; developed by <b>BatteryLab Digital</b> · Support: batterylabdigital@gmail.com</span><span>Page 2 of 2</span></div>
+</section>
+
+</body>
+</html>
