@@ -12,6 +12,7 @@ import { Card, CardHeader, LoadingBlock, PageHeader } from "@/components/ui/card
 import { Button } from "@/components/ui/button";
 import { Field, Input, Select, Switch } from "@/components/ui/input";
 import { MoneyField, NumberField } from "@/components/ui/number-field";
+import { ResetDataCard } from "@/components/reset-data-card";
 
 export default function SettingsPage() {
   const { settings, loaded, mutate } = useSettings();
@@ -163,6 +164,8 @@ export default function SettingsPage() {
             </div>
           </Card>
         </div>
+
+        <ResetDataCard />
       </div>
     </div>
   );
