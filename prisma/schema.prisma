@@ -1,0 +1,221 @@
+// BatteryLab Solar Project Cost Management System — database schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum Role {
+  ADMIN
+  ENGINEER
+  FINANCE
+}
+
+enum ProjectStatus {
+  DRAFT
+  PENDING
+  APPROVED
+  DECLINED
+}
+
+enum ApprovalStatus {
+  PENDING
+  APPROVED
+  DECLINED
+  WITHDRAWN
+}
+
+model User {
+  id                 String    @id @default(cuid())
+  username           String    @unique
+  fullName           String
+  email              String?
+  passwordHash       String
+  role               Role      @default(ENGINEER)
+  active             Boolean   @default(true)
+  tokenVersion       Int       @default(0)
+  failedLogins       Int       @default(0)
+  lockedUntil        DateTime?
+  lastLoginAt        DateTime?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  projects           Project[]
+  submittedApprovals ApprovalRequest[] @relation("SubmittedBy")
+  decidedApprovals   ApprovalRequest[] @relation("DecidedBy")
+  notifications      Notification[]
+  productChanges     ProductHistory[]
+  auditLogs          AuditLog[]
+}
+
+model Product {
+  id           String    @id @default(cuid())
+  code         String    @unique
+  description  String
+  detail       String    @default("")
+  supplier     String    @default("")
+  category     String    @default("General")
+  unit         String    @default("Nos")
+  priceExclVat Float
+  archived     Boolean   @default(false)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  history      ProductHistory[]
+  projectItems ProjectItem[]
+
+  @@index([archived, category])
+}
+
+model ProductHistory {
+  id          String   @id @default(cuid())
+  productId   String
+  product     Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  action      String // CREATED | UPDATED | ARCHIVED | RESTORED
+  oldPrice    Float?
+  newPrice    Float?
+  changes     Json?
+  reason      String?
+  changedById String?
+  changedBy   User?    @relation(fields: [changedById], references: [id], onDelete: SetNull)
+  createdAt   DateTime @default(now())
+
+  @@index([productId, createdAt])
+  @@index([createdAt])
+}
+
+model Project {
+  id           String        @id @default(cuid())
+  seq          Int           @unique @default(autoincrement())
+  refNo        String        @unique
+  status       ProjectStatus @default(DRAFT)
+
+  customerName String
+  address      String        @default("")
+  mobile       String        @default("")
+  inverter     String        @default("")
+  systemSize   String        @default("")
+  systemSizeKw Float?
+  panelSize    String        @default("")
+  noOfPanels   Int?
+  monthlyBill  Float?
+  rate         Float         @default(19)
+  factor       Float         @default(110)
+
+  marginPct    Float         @default(20)
+  vatRate      Float         @default(18)
+  vatOnFinal   Boolean       @default(false)
+  charges      Json          @default("[]")
+  notes        String        @default("")
+
+  // cached totals for listings (always recomputed on save)
+  totalCost    Float         @default(0)
+  sellingPrice Float         @default(0)
+
+  ownerId      String
+  owner        User          @relation(fields: [ownerId], references: [id], onDelete: Restrict)
+  items        ProjectItem[]
+  approvals    ApprovalRequest[]
+
+  submittedAt  DateTime?
+  decidedAt    DateTime?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  @@index([ownerId, status])
+  @@index([status])
+}
+
+model ProjectItem {
+  id          String   @id @default(cuid())
+  projectId   String
+  project     Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  productId   String?
+  product     Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+  code        String
+  description String
+  detail      String   @default("")
+  supplier    String   @default("")
+  unit        String   @default("Nos")
+  unitPrice   Float
+  qty         Float
+  vat         Boolean  @default(false)
+  sortOrder   Int      @default(0)
+
+  @@index([projectId])
+}
+
+model ApprovalRequest {
+  id                String         @id @default(cuid())
+  projectId         String
+  project           Project        @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  revision          Int
+  status            ApprovalStatus @default(PENDING)
+
+  submittedById     String
+  submittedBy       User           @relation("SubmittedBy", fields: [submittedById], references: [id], onDelete: Restrict)
+  submittedAt       DateTime       @default(now())
+  engineerNote      String         @default("")
+
+  submittedSnapshot Json
+  workingSnapshot   Json
+  finalSnapshot     Json?
+
+  submittedTotal    Float          @default(0)
+  approvedTotal     Float?
+
+  decidedById       String?
+  decidedBy         User?          @relation("DecidedBy", fields: [decidedById], references: [id], onDelete: SetNull)
+  decidedAt         DateTime?
+  decisionRemarks   String         @default("")
+  financeNotes      String         @default("")
+  signatoryName     String?
+  signatoryTitle    String?
+  signatureData     String?
+
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+
+  @@unique([projectId, revision])
+  @@index([status, submittedAt])
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  body      String   @default("")
+  link      String?
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([userId, read, createdAt])
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  action    String
+  entity    String
+  entityId  String?
+  summary   String
+  reason    String?
+  meta      Json?
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([entity, entityId])
+}
+
+model Setting {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt
+}
