@@ -11,6 +11,10 @@ export const metadata: Metadata = {
   title: { default: "BatteryLab · Solar Project Cost Management", template: "%s · BatteryLab" },
   description: "Internal solar project costing, approval and reporting system.",
   robots: { index: false, follow: false },
+  applicationName: "BatteryLab CMS",
+  authors: [{ name: "BatteryLab Digital", url: "mailto:batterylabdigital@gmail.com" }],
+  creator: "BatteryLab Digital",
+  appleWebApp: { capable: true, title: "BatteryLab", statusBarStyle: "black-translucent" },
 };
 
 export const viewport: Viewport = {

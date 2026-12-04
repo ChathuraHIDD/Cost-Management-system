@@ -94,3 +94,13 @@ src/app/(auth)/        sign-in / register
 src/components/        UI kit, cost sheet editor, report document, signature pad, …
 src/middleware.ts      route protection by role
 ```
+
+## App icon
+
+The app icon (favicon, iPhone home-screen icon, web app manifest) lives in `src/app/icon.png`,
+`src/app/apple-icon.png`, `src/app/favicon.ico` and `public/brand/icon-*.png`. The full-resolution
+original, `public/brand/app-icon-master.png`, is the source for the future mobile app icons.
+
+---
+
+Professionally developed by **BatteryLab Digital** · Support: [batterylabdigital@gmail.com](mailto:batterylabdigital@gmail.com)

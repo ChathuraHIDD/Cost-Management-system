@@ -11,6 +11,7 @@ import {
 import { cn, fmtRelative } from "@/lib/format";
 import { api, fetcher } from "@/lib/client/api";
 import { Logo } from "@/components/logo";
+import { Credit } from "@/components/credit";
 import { ROLE_LABEL } from "@/components/ui/badge";
 import { useSession } from "@/components/providers/session";
 import { useCurrency } from "@/components/providers/currency";
@@ -128,6 +129,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <div className="border-t border-line p-4 text-[11px] leading-relaxed text-muted">
         <div className="font-semibold text-fg">Solar Project Cost Management</div>
         Confidential · Internal use only
+        <Credit className="mt-2 border-t border-line pt-2 text-[10.5px]" />
       </div>
     </nav>
   );

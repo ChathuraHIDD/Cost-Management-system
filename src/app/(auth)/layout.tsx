@@ -1,5 +1,6 @@
 /* eslint-disable @next/next/no-img-element */
 import { Logo } from "@/components/logo";
+import { Credit } from "@/components/credit";
 import { ShieldCheck, Sun, Zap } from "lucide-react";
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
@@ -31,13 +32,17 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
               ))}
             </div>
           </div>
-          <div className="text-xs text-white/40">© {new Date().getFullYear()} BatteryLab · Confidential system — authorised personnel only</div>
+          <div className="flex items-end justify-between gap-6 text-xs text-white/40">
+            <div>© {new Date().getFullYear()} BatteryLab · Confidential system — authorised personnel only</div>
+            <Credit tone="inverse" className="shrink-0 text-right" />
+          </div>
         </div>
       </div>
       <div className="flex items-center justify-center bg-bg px-5 py-12">
         <div className="w-full max-w-sm">
           <div className="mb-8 lg:hidden"><Logo className="h-12" /></div>
           {children}
+          <Credit className="mt-10 border-t border-line pt-4 text-center text-xs text-muted lg:hidden" />
         </div>
       </div>
     </div>
