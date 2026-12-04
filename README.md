@@ -103,4 +103,4 @@ original, `public/brand/app-icon-master.png`, is the source for the future mobil
 
 ---
 
-Professionally developed by **BatteryLab Digital** · Support: [batterylabdigital@gmail.com](mailto:batterylabdigital@gmail.com)
+Designed & developed by **BatteryLab Digital** · Support: [batterylabdigital@gmail.com](mailto:batterylabdigital@gmail.com)

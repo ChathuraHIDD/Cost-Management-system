@@ -7,7 +7,7 @@ export function Credit({ className, tone = "muted" }: { className?: string; tone
   const link = tone === "inverse" ? "text-white/70 hover:text-white" : "text-brand hover:underline";
   return (
     <div className={cn("leading-relaxed", className)}>
-      Professionally developed by <span className="whitespace-nowrap font-semibold">BatteryLab Digital</span>
+      Designed &amp; developed by <span className="whitespace-nowrap font-semibold">BatteryLab Digital</span>
       <br />
       Support:{" "}
       <a href={`mailto:${SUPPORT_EMAIL}`} className={cn("font-medium", link)}>
