@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import useSWR from "swr";
 import { AlertCircle, ListChecks, PackageSearch, Search, Trash2, X } from "lucide-react";
@@ -47,15 +47,18 @@ export function MaterialListDrawer({
   const [cat, setCat] = useState("");
   const [picked, setPicked] = useState<Map<string, number>>(new Map());
 
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
+  // reset only when the panel opens (onClose changes identity on every parent render)
   useEffect(() => {
     if (!open) return;
     setPicked(new Map());
     setQ("");
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") closeRef.current(); };
     document.addEventListener("keydown", onKey);
     document.body.style.overflow = "hidden";
     return () => { document.removeEventListener("keydown", onKey); document.body.style.overflow = ""; };
-  }, [open, onClose]);
+  }, [open]);
 
   const byCode = useMemo(() => {
     const m = new Map<string, CatalogProduct>();
