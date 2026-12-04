@@ -163,7 +163,7 @@ export default function ProductsPage() {
                     <td className="num px-3 py-2.5 text-right font-semibold">{fmt(p.priceExclVat)}</td>
                     <td className="num px-3 py-2.5 text-right text-muted">{fmt(round2(p.priceExclVat * vatMul))}</td>
                     <td className="whitespace-nowrap px-3 py-2.5 text-[11px] leading-tight text-muted" title={p.updatedAt ? `Last changed ${fmtDate(p.updatedAt, true)}` : undefined}>
-                      <Updated at={p.updatedAt} />
+                      <Updated at={p.updatedAt} created={p.createdAt} />
                     </td>
                     <td className="no-print px-5 py-2.5">
                       <div className="flex justify-end gap-1">
@@ -225,11 +225,12 @@ export default function ProductsPage() {
   );
 }
 
-/** Last-changed stamp; changes within the last 7 days are highlighted. */
-function Updated({ at }: { at?: string }) {
+/** Last-changed stamp; products edited within the last 7 days are highlighted. */
+function Updated({ at, created }: { at?: string; created?: string }) {
   if (!at) return <>—</>;
   const d = new Date(at);
-  const recent = Date.now() - d.getTime() < 7 * 24 * 3600 * 1000;
+  const edited = !created || d.getTime() - new Date(created).getTime() > 60_000;
+  const recent = edited && Date.now() - d.getTime() < 7 * 24 * 3600 * 1000;
   return (
     <span className={cn(recent && "font-semibold text-brand")}>
       {d.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })}

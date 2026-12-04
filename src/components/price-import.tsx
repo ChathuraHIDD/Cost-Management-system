@@ -182,11 +182,11 @@ export function PriceImport({ open, onClose, products, onDone }: { open: boolean
           </datalist>
 
           <div className="scroll-thin max-h-[48vh] overflow-auto rounded-xl border border-line">
-            <table className="w-full min-w-[860px] text-sm">
+            <table className="w-full min-w-[800px] text-sm">
               <thead className="sticky top-0 z-10">
                 <tr className="border-b border-line bg-surface-2 text-left text-[11px] font-semibold uppercase tracking-wide text-muted">
                   <th className="px-3 py-2">From the PDF</th>
-                  <th className="w-32 px-2 py-2">Action</th>
+                  <th className="w-28 px-2 py-2">Action</th>
                   <th className="px-2 py-2">Product</th>
                   <th className="w-28 px-2 py-2 text-right">Current</th>
                   <th className="w-36 px-2 py-2 text-right">New (excl. VAT)</th>
@@ -199,14 +199,14 @@ export function PriceImport({ open, onClose, products, onDone }: { open: boolean
                   const diff = t ? newPrice - t.priceExclVat : 0;
                   return (
                     <tr key={r.key} className={cn("border-b border-line align-top last:border-0", r.action === "skip" && "opacity-60", t && dupTargets.has(t.id) && r.action === "update" && "bg-danger-soft")}>
-                      <td className="max-w-[260px] px-3 py-2">
+                      <td className="max-w-[230px] px-3 py-2">
                         <div className="truncate font-medium" title={r.text}>{r.code && <span className="mr-1.5 font-mono text-[11px] font-semibold text-brand">{r.code}</span>}{r.description}</div>
                         <div className="text-[11px] text-muted">Line {r.line} · {fmtRs(r.pdfPrice)}{r.match === "suggested" && <span className="ml-1 font-semibold text-warning">· suggested match, please check</span>}</div>
                       </td>
                       <td className="px-2 py-2">
                         <Select value={r.action} className="h-8 text-xs" onChange={(e) => set(r.key, { action: e.target.value as Action })}>
-                          <option value="update">Update price</option>
-                          <option value="new">Add as new</option>
+                          <option value="update">Update</option>
+                          <option value="new">Add new</option>
                           <option value="skip">Ignore</option>
                         </Select>
                       </td>

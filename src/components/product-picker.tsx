@@ -16,6 +16,7 @@ export type CatalogProduct = {
   priceExclVat: number;
   archived?: boolean;
   updatedAt?: string;
+  createdAt?: string;
 };
 
 function score(p: CatalogProduct, terms: string[]): number {
