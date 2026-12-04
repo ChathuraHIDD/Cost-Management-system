@@ -147,7 +147,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <div className="lg:pl-64">
         <header className="no-print sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-line bg-surface/85 px-4 backdrop-blur-md sm:px-6">
           <button className="rounded-lg p-2 text-muted hover:bg-surface-2 lg:hidden" onClick={() => setMobileOpen(true)} aria-label="Open menu"><Menu className="h-5 w-5" /></button>
-          <div className="lg:hidden"><Logo className="h-7" /></div>
+          <div className="hidden min-[420px]:block lg:hidden"><Logo className="h-7" /></div>
           <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
             <CurrencySwitch />
             <ThemeToggle />
@@ -173,9 +173,9 @@ function CurrencySwitch() {
           key={c}
           onClick={() => setCurrency(c)}
           disabled={c === "USD" && !rate}
-          className={cn("rounded-md px-2.5 py-1.5 transition disabled:opacity-40", currency === c ? "bg-surface text-fg shadow-sm" : "text-muted hover:text-fg")}
+          className={cn("whitespace-nowrap rounded-md px-2 py-1.5 transition disabled:opacity-40 sm:px-2.5", currency === c ? "bg-surface text-fg shadow-sm" : "text-muted hover:text-fg")}
         >
-          {c === "LKR" ? "Rs LKR" : "$ USD"}
+          <span className="hidden sm:inline">{c === "LKR" ? "Rs " : "$ "}</span>{c}
         </button>
       ))}
     </div>
