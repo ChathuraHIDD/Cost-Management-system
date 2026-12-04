@@ -6,11 +6,18 @@ import { HttpError, ok, readJson, route, type IdCtx } from "@/lib/server/http";
 import { audit, notify } from "@/lib/server/audit";
 import { loadProjectFor, projectToSheet } from "@/lib/server/projects";
 import { computeTotals } from "@/lib/calc";
+import { signatureSchema } from "@/lib/validation";
 
 export const POST = route<IdCtx>(async (req, { params }) => {
   const user = await requireUser(["ENGINEER", "ADMIN"]);
   const { id } = await params;
-  const { note } = z.object({ note: z.string().trim().max(1000).default("") }).parse(await readJson(req));
+  const { note, signatureData, saveSignature } = z
+    .object({
+      note: z.string().trim().max(1000).default(""),
+      signatureData: signatureSchema,
+      saveSignature: z.boolean().default(false),
+    })
+    .parse(await readJson(req));
   const p = await loadProjectFor(user, id);
   if (p.status === "PENDING") throw new HttpError(409, "This project is already awaiting approval.");
   if (p.status === "APPROVED") throw new HttpError(409, "This project is already approved.");
@@ -28,11 +35,13 @@ export const POST = route<IdCtx>(async (req, { params }) => {
         revision: (last?.revision ?? 0) + 1,
         submittedById: user.id,
         engineerNote: note,
+        engineerSignature: signatureData,
         submittedSnapshot: snap,
         workingSnapshot: snap,
         submittedTotal: totals.grandTotal,
       },
     });
+    if (saveSignature) await tx.user.update({ where: { id: user.id }, data: { signatureData } });
     await tx.project.update({ where: { id }, data: { status: "PENDING", submittedAt: new Date(), decidedAt: null } });
     const finance = await tx.user.findMany({ where: { role: "FINANCE", active: true }, select: { id: true } });
     await notify(tx, finance.map((f) => f.id), {

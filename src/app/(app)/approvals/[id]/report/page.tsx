@@ -10,7 +10,7 @@ import { ReportView } from "@/components/report-document";
 type Res = {
   approval: {
     revision: number; status: string; submittedAt: string; decidedAt: string | null; decisionRemarks: string; signatoryName: string | null;
-    signatoryTitle: string | null; signatureData: string | null; sheet: Sheet; project: { refNo: string; owner: { fullName: string } };
+    signatoryTitle: string | null; signatureData: string | null; engineerSignature?: string | null; sheet: Sheet; project: { refNo: string; owner: { fullName: string } };
   };
 };
 
@@ -26,7 +26,7 @@ export default function ApprovalReportPage({ params }: { params: Promise<{ id: s
       sheet={a.sheet}
       settings={settings}
       meta={{
-        refNo: a.project.refNo, status: a.status === "WITHDRAWN" ? "DRAFT" : a.status, revision: a.revision, preparedBy: a.project.owner.fullName, preparedAt: a.submittedAt,
+        refNo: a.project.refNo, status: a.status === "WITHDRAWN" ? "DRAFT" : a.status, revision: a.revision, preparedBy: a.project.owner.fullName, preparedAt: a.submittedAt, preparedSignature: a.engineerSignature,
         approval: { signatoryName: a.signatoryName, signatoryTitle: a.signatoryTitle, signatureData: a.signatureData, decidedAt: a.decidedAt, remarks: a.decisionRemarks },
       }}
     />

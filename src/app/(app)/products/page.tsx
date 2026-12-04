@@ -135,7 +135,7 @@ export default function ProductsPage() {
           <EmptyState icon={<Package className="h-6 w-6" />} title={showArchived ? "No deleted products" : "No products found"} />
         ) : (
           <div className="scroll-thin overflow-x-auto">
-            <table className="w-full min-w-[980px] text-sm">
+            <table className="w-full min-w-[1080px] text-sm">
               <thead>
                 <tr className="border-b border-line bg-surface-2 text-left text-[11px] font-semibold uppercase tracking-wide text-muted">
                   <th className="px-5 py-3">Item code</th>
@@ -145,6 +145,7 @@ export default function ProductsPage() {
                   <th className="px-3 py-3">Category</th>
                   <th className="px-3 py-3 text-right">Excl. VAT</th>
                   <th className="px-3 py-3 text-right">Incl. VAT</th>
+                  <th className="px-3 py-3">Updated</th>
                   <th className="no-print px-5 py-3 text-right">Actions</th>
                 </tr>
               </thead>
@@ -158,6 +159,9 @@ export default function ProductsPage() {
                     <td className="px-3 py-2.5"><Badge>{p.category}</Badge></td>
                     <td className="num px-3 py-2.5 text-right font-semibold">{fmt(p.priceExclVat)}</td>
                     <td className="num px-3 py-2.5 text-right text-muted">{fmt(round2(p.priceExclVat * vatMul))}</td>
+                    <td className="whitespace-nowrap px-3 py-2.5 text-[11px] leading-tight text-muted" title={p.updatedAt ? `Last changed ${fmtDate(p.updatedAt, true)}` : undefined}>
+                      <Updated at={p.updatedAt} />
+                    </td>
                     <td className="no-print px-5 py-2.5">
                       <div className="flex justify-end gap-1">
                         <IconBtn label="History" onClick={() => setHistoryFor(p)}><History className="h-4 w-4" /></IconBtn>
@@ -214,6 +218,20 @@ export default function ProductsPage() {
 
       <ProductHistoryModal product={historyFor} onClose={() => setHistoryFor(null)} />
     </div>
+  );
+}
+
+/** Last-changed stamp; changes within the last 7 days are highlighted. */
+function Updated({ at }: { at?: string }) {
+  if (!at) return <>—</>;
+  const d = new Date(at);
+  const recent = Date.now() - d.getTime() < 7 * 24 * 3600 * 1000;
+  return (
+    <span className={cn(recent && "font-semibold text-brand")}>
+      {d.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })}
+      <br />
+      {d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}
+    </span>
   );
 }
 

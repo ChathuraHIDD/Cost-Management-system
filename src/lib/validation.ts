@@ -82,3 +82,8 @@ export const kitSchema = z.object({
     .min(1, "The list needs at least one item")
     .max(500),
 });
+
+export const signatureSchema = z
+  .string()
+  .max(400_000, "Signature image is too large")
+  .regex(/^data:image\/png;base64,[A-Za-z0-9+/=]+$/, "Please sign before continuing");

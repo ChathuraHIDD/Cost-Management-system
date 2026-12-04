@@ -19,6 +19,7 @@ import { StatusBadge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Modal } from "@/components/ui/modal";
 import { Field, Textarea } from "@/components/ui/input";
+import { SignatureInput } from "@/components/signature-pad";
 
 type ApprovalSummary = {
   id: string; revision: number; status: string; submittedAt: string; decidedAt: string | null; engineerNote: string;
@@ -47,6 +48,8 @@ export function ProjectWorkspace({ id }: { id?: string }) {
   const [busy, setBusy] = useState<string | null>(null);
   const [submitOpen, setSubmitOpen] = useState(false);
   const [note, setNote] = useState("");
+  const [sig, setSig] = useState<string | null>(null);
+  const [saveSig, setSaveSig] = useState(false);
 
   // initialise local working copy
   useEffect(() => {
@@ -115,13 +118,15 @@ export function ProjectWorkspace({ id }: { id?: string }) {
     if (!sheet.items.length) return toast.error("Add at least one item before sending for approval.", "Nothing to approve");
     if (dirty && !(await save(true))) return;
     setNote("");
+    setSaveSig(false);
     setSubmitOpen(true);
   };
 
   const submit = async () => {
+    if (!sig) return toast.error("Please sign before sending for approval.", "Signature required");
     setBusy("submit");
     try {
-      await api(`/api/projects/${id}/submit`, { body: { note } });
+      await api(`/api/projects/${id}/submit`, { body: { note, signatureData: sig, saveSignature: saveSig } });
       setSubmitOpen(false);
       toast.success("Sent for approval", "The Finance Director has been notified.");
       await mutate();
@@ -275,7 +280,8 @@ export function ProjectWorkspace({ id }: { id?: string }) {
         onClose={() => setSubmitOpen(false)}
         title="Send for approval?"
         subtitle="The Finance Director will review, adjust if needed, and approve or decline."
-        footer={<><Button variant="outline" onClick={() => setSubmitOpen(false)}>Cancel</Button><Button onClick={submit} loading={busy === "submit"}><Send className="h-4 w-4" /> Send for approval</Button></>}
+        size="lg"
+        footer={<><Button variant="outline" onClick={() => setSubmitOpen(false)}>Cancel</Button><Button onClick={submit} loading={busy === "submit"} disabled={!sig}><Send className="h-4 w-4" /> Sign &amp; send</Button></>}
       >
         {totals && (
           <dl className="num mb-4 grid grid-cols-2 gap-3 rounded-xl border border-line bg-surface-2 p-4 text-sm">
@@ -288,7 +294,10 @@ export function ProjectWorkspace({ id }: { id?: string }) {
         <Field label="Note for the Finance Director (optional)">
           <Textarea value={note} onChange={(e) => setNote(e.target.value)} maxLength={1000} rows={3} placeholder="Anything the approver should know…" />
         </Field>
-        <p className="mt-3 text-xs text-muted">The cost sheet will be locked until a decision is made. You can withdraw the request at any time before then.</p>
+        <Field label="Your signature" required className="mt-4">
+          <span className="block">{submitOpen && <SignatureInput onChange={setSig} save={saveSig} onSaveChange={setSaveSig} />}</span>
+        </Field>
+        <p className="mt-3 text-xs text-muted">Your signature appears as “Prepared by” on the cost report. The cost sheet will be locked until a decision is made. You can withdraw the request at any time before then.</p>
       </Modal>
     </div>
   );

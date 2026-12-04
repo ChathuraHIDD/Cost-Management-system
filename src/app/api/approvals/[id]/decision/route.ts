@@ -6,6 +6,7 @@ import { HttpError, ok, readJson, route, type IdCtx } from "@/lib/server/http";
 import { audit, notify } from "@/lib/server/audit";
 import { parseSheet } from "@/lib/server/projects";
 import { computeTotals } from "@/lib/calc";
+import { signatureSchema } from "@/lib/validation";
 
 const schema = z.discriminatedUnion("decision", [
   z.object({
@@ -15,10 +16,8 @@ const schema = z.discriminatedUnion("decision", [
     remarks: z.string().trim().max(1000).default(""),
     signatoryName: z.string().trim().min(2, "Enter the name of the approver").max(80),
     signatoryTitle: z.string().trim().max(80).default(""),
-    signatureData: z
-      .string()
-      .max(400_000, "Signature image is too large")
-      .regex(/^data:image\/png;base64,[A-Za-z0-9+/=]+$/, "Please sign before approving"),
+    signatureData: signatureSchema,
+    saveSignature: z.boolean().default(false),
   }),
   z.object({
     decision: z.literal("DECLINE"),
@@ -59,6 +58,7 @@ export const POST = route<IdCtx>(async (req, { params }) => {
         },
       });
       if (claimed.count === 0) throw new HttpError(409, "This request has already been decided.");
+      if (input.saveSignature) await tx.user.update({ where: { id: user.id }, data: { signatureData: input.signatureData } });
       // listings show the signed-off price; the engineer's own sheet is left untouched
       await tx.project.update({ where: { id: a.projectId }, data: { status: "APPROVED", decidedAt: now, sellingPrice: totals.grandTotal } });
       await notify(tx, [a.project.ownerId], {

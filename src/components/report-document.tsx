@@ -16,6 +16,8 @@ export type ReportMeta = {
   revision?: number | null;
   preparedBy: string;
   preparedAt?: string | null;
+  /** Engineer's signature captured when the project was sent for approval. */
+  preparedSignature?: string | null;
   approval?: {
     signatoryName: string | null;
     signatoryTitle: string | null;
@@ -199,7 +201,7 @@ export function ReportDocument({ sheet, meta, settings, internal = true, showSup
 
       {/* Sign-off */}
       <section className="relative mt-10 grid grid-cols-3 gap-8 avoid-break">
-        <SignBox label="Prepared by" name={meta.preparedBy} sub="Electrical Engineer" date={meta.preparedAt} />
+        <SignBox label="Prepared by" name={meta.preparedBy} sub="Electrical Engineer" date={meta.preparedAt} signature={meta.preparedSignature} />
         <SignBox
           label="Approved by"
           name={approved ? meta.approval!.signatoryName ?? settings.approval.signatoryName : settings.approval.signatoryName}
@@ -221,7 +223,7 @@ export function ReportDocument({ sheet, meta, settings, internal = true, showSup
       {approved && meta.approval?.remarks && <p className="relative mt-4 text-[11.5px] text-[#55555f]"><b>Approval remarks:</b> {meta.approval.remarks}</p>}
 
       <footer className="relative mt-10 flex justify-between border-t border-[#e4e4ea] pt-3 text-[10px] text-[#8a8a96]">
-        <span>{co.name} · {co.tagline} · Confidential</span>
+        <span>BatteryLab Energy · Confidential</span>
         <span>Generated {fmtDate(new Date(), true)}</span>
       </footer>
     </article>

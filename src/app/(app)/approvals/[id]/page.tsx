@@ -15,7 +15,7 @@ import { useToast } from "@/components/providers/toast";
 import { useDirtyGuard } from "@/components/providers/dirty";
 import { useCurrency } from "@/components/providers/currency";
 import { SheetEditor, validateSheet, type SheetErrors } from "@/components/sheet-editor";
-import { SignaturePad } from "@/components/signature-pad";
+import { SignatureInput } from "@/components/signature-pad";
 import { Card, CardHeader, ErrorBlock, LoadingBlock, PageHeader } from "@/components/ui/card";
 import { StatusBadge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -25,7 +25,7 @@ import { Field, Input, Textarea } from "@/components/ui/input";
 type Approval = {
   id: string; revision: number; status: string; submittedAt: string; decidedAt: string | null; engineerNote: string;
   submittedSnapshot: Sheet; sheet: Sheet; financeNotes: string; decisionRemarks: string;
-  signatoryName: string | null; signatoryTitle: string | null; signatureData: string | null; submittedTotal: number; approvedTotal: number | null;
+  signatoryName: string | null; signatoryTitle: string | null; signatureData: string | null; engineerSignature: string | null; submittedTotal: number; approvedTotal: number | null;
   project: { id: string; refNo: string; status: string; owner: { fullName: string; username: string } };
   submittedBy: { fullName: string }; decidedBy: { fullName: string } | null;
 };
@@ -47,6 +47,7 @@ export default function ApprovalReviewPage({ params }: { params: Promise<{ id: s
   const [approveOpen, setApproveOpen] = useState(false);
   const [declineOpen, setDeclineOpen] = useState(false);
   const [sig, setSig] = useState<string | null>(null);
+  const [saveSig, setSaveSig] = useState(false);
   const [signName, setSignName] = useState("");
   const [signTitle, setSignTitle] = useState("");
   const [remarks, setRemarks] = useState("");
@@ -95,6 +96,7 @@ export default function ApprovalReviewPage({ params }: { params: Promise<{ id: s
     if (!sheet || !check()) return;
     if (!sheet.items.length) return toast.error("An approved project must contain at least one item.");
     setSig(null);
+    setSaveSig(false);
     setSignName(settings.approval.signatoryName);
     setSignTitle(settings.approval.signatoryTitle);
     setRemarks("");
@@ -112,7 +114,7 @@ export default function ApprovalReviewPage({ params }: { params: Promise<{ id: s
     if (!r.ok) return;
     setBusy("approve");
     try {
-      await api(`/api/approvals/${id}/decision`, { body: { decision: "APPROVE", sheet, financeNotes: notes, remarks, signatoryName: signName, signatoryTitle: signTitle, signatureData: sig } });
+      await api(`/api/approvals/${id}/decision`, { body: { decision: "APPROVE", sheet, financeNotes: notes, remarks, signatoryName: signName, signatoryTitle: signTitle, signatureData: sig, saveSignature: saveSig } });
       setSaved(JSON.stringify([sheet, notes]));
       setApproveOpen(false);
       toast.success("Project approved", "The engineer has been notified.");
@@ -175,6 +177,12 @@ export default function ApprovalReviewPage({ params }: { params: Promise<{ id: s
         <Card className="p-5">
           <div className="text-xs font-medium text-muted">Engineer&apos;s note</div>
           <div className="mt-1.5 text-sm">{a.engineerNote || <span className="text-muted">No note</span>}</div>
+          {a.engineerSignature && (
+            <div className="mt-3 flex items-center gap-3 border-t border-line pt-3">
+              <img src={a.engineerSignature} alt={`Signature of ${a.submittedBy.fullName}`} className="h-10 max-w-[160px] rounded border border-line bg-white object-contain p-0.5" />
+              <span className="text-xs text-muted">Signed by {a.submittedBy.fullName}</span>
+            </div>
+          )}
         </Card>
       </div>
 
@@ -223,7 +231,7 @@ export default function ApprovalReviewPage({ params }: { params: Promise<{ id: s
           <Field label="Approved by" required><Input value={signName} onChange={(e) => setSignName(e.target.value)} maxLength={80} /></Field>
           <Field label="Title"><Input value={signTitle} onChange={(e) => setSignTitle(e.target.value)} maxLength={80} /></Field>
         </div>
-        <Field label="Signature" required className="mt-4"><span className="block"><SignaturePad onChange={setSig} /></span></Field>
+        <Field label="Signature" required className="mt-4"><span className="block">{approveOpen && <SignatureInput onChange={setSig} save={saveSig} onSaveChange={setSaveSig} />}</span></Field>
         <Field label="Remarks for the engineer (optional)" className="mt-4">
           <Textarea value={remarks} onChange={(e) => setRemarks(e.target.value)} maxLength={1000} rows={2} />
         </Field>

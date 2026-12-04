@@ -12,7 +12,7 @@ type ProjectRes = { project: { refNo: string; status: string; owner: { fullName:
 type ApprovalRes = {
   approval: {
     revision: number; status: string; submittedAt: string; decidedAt: string | null; decisionRemarks: string; signatoryName: string | null;
-    signatoryTitle: string | null; signatureData: string | null; sheet: Sheet | null; project: { refNo: string; owner: { fullName: string } };
+    signatoryTitle: string | null; signatureData: string | null; engineerSignature?: string | null; sheet: Sheet | null; project: { refNo: string; owner: { fullName: string } };
   };
 };
 
@@ -36,7 +36,7 @@ export default function ProjectReportPage({ params }: { params: Promise<{ id: st
         sheet={ap.sheet}
         settings={settings}
         meta={{
-          refNo: ap.project.refNo, status: ap.status, revision: ap.revision, preparedBy: ap.project.owner.fullName, preparedAt: ap.submittedAt,
+          refNo: ap.project.refNo, status: ap.status, revision: ap.revision, preparedBy: ap.project.owner.fullName, preparedAt: ap.submittedAt, preparedSignature: ap.engineerSignature,
           approval: { signatoryName: ap.signatoryName, signatoryTitle: ap.signatoryTitle, signatureData: ap.signatureData, decidedAt: ap.decidedAt, remarks: ap.decisionRemarks },
         }}
       />

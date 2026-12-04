@@ -10,6 +10,7 @@ import { RoleBadge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/input";
 import { PasswordStrength, passwordIssues } from "@/components/password-strength";
+import { MySignatureCard } from "@/components/my-signature-card";
 
 export default function AccountPage() {
   const user = useSession();
@@ -61,6 +62,7 @@ export default function AccountPage() {
             )}
           </div>
         </Card>
+        <MySignatureCard />
         <Card>
           <CardHeader icon={<KeyRound className="h-4 w-4" />} title="Change password" subtitle="Use at least 8 characters with a letter and a number" />
           <form className="grid gap-4 p-5" onSubmit={changePassword} noValidate>

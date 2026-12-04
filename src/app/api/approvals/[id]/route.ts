@@ -27,6 +27,7 @@ export const GET = route<IdCtx>(async (_req, { params }) => {
         id: a.id, revision: a.revision, status: a.status, submittedAt: a.submittedAt, decidedAt: a.decidedAt,
         decisionRemarks: a.decisionRemarks, signatoryName: a.signatoryName, signatoryTitle: a.signatoryTitle,
         signatureData: a.status === "APPROVED" ? a.signatureData : null,
+        engineerSignature: a.engineerSignature,
         sheet: a.status === "APPROVED" ? a.finalSnapshot : null,
         project: { id: a.project.id, refNo: a.project.refNo, owner: a.project.owner },
         submittedBy: a.submittedBy, decidedBy: a.decidedBy, approvedTotal: a.approvedTotal,
