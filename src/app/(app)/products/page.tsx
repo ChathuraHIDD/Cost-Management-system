@@ -1,7 +1,7 @@
 "use client";
 import { useMemo, useState } from "react";
 import useSWR from "swr";
-import { ArchiveRestore, Download, History, Package, Pencil, Plus, Printer, Search, Trash2 } from "lucide-react";
+import { ArchiveRestore, Download, FileUp, History, Package, Pencil, Plus, Printer, Search, Trash2 } from "lucide-react";
 import { api, fetcher } from "@/lib/client/api";
 import { cn, downloadCsv, fmtDate } from "@/lib/format";
 import { round2 } from "@/lib/calc";
@@ -18,6 +18,7 @@ import { Checkbox, Field, Input, Select, Textarea } from "@/components/ui/input"
 import { MoneyField } from "@/components/ui/number-field";
 import { Modal } from "@/components/ui/modal";
 import type { CatalogProduct } from "@/components/product-picker";
+import { PriceImport } from "@/components/price-import";
 
 type Form = { code: string; description: string; detail: string; supplier: string; category: string; unit: string; priceExclVat: number | null; reason: string };
 
@@ -35,6 +36,7 @@ export default function ProductsPage() {
   const [formErr, setFormErr] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [historyFor, setHistoryFor] = useState<CatalogProduct | null>(null);
+  const [importOpen, setImportOpen] = useState(false);
 
   const vatMul = 1 + settings.vatRate / 100;
   const rows = useMemo(() => {
@@ -115,6 +117,7 @@ export default function ProductsPage() {
           <>
             <Button variant="outline" onClick={() => window.print()}><Printer className="h-4 w-4" /> Print list</Button>
             <Button variant="outline" onClick={exportCsv} disabled={!rows.length}><Download className="h-4 w-4" /> CSV</Button>
+            <Button variant="outline" onClick={() => setImportOpen(true)}><FileUp className="h-4 w-4" /> Import price list (PDF)</Button>
             <Button onClick={openNew}><Plus className="h-4 w-4" /> Add product</Button>
           </>
         }
@@ -217,6 +220,7 @@ export default function ProductsPage() {
       </Modal>
 
       <ProductHistoryModal product={historyFor} onClose={() => setHistoryFor(null)} />
+      <PriceImport open={importOpen} onClose={() => setImportOpen(false)} products={products} onDone={() => mutate()} />
     </div>
   );
 }
