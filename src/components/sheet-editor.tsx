@@ -1,6 +1,6 @@
 "use client";
-import { useMemo, useState } from "react";
-import { AlertCircle, Boxes, Calculator, FileText, Plus, Receipt, RotateCcw, Trash2, User, Zap } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { AlertCircle, BookmarkPlus, Boxes, Calculator, CheckCircle2, FileText, ListChecks, Plus, Receipt, RotateCcw, Trash2, User, X, Zap } from "lucide-react";
 import { cn, fmtQty } from "@/lib/format";
 import { computeTotals, lineAmount, lineVat, newKey, parseKw, type Sheet, type SheetCharge, type SheetItem } from "@/lib/calc";
 import type { AppSettings } from "@/lib/settings-shared";
@@ -13,6 +13,10 @@ import { Checkbox, Field, Input, Switch, Textarea } from "@/components/ui/input"
 import { MoneyField, NumberField } from "@/components/ui/number-field";
 import { ProductPicker, type CatalogProduct } from "@/components/product-picker";
 import { MarginOptions } from "@/components/margin-options";
+import { MaterialListDrawer, useKits, type PickEntry } from "@/components/material-list";
+import { useSession } from "@/components/providers/session";
+import { Modal } from "@/components/ui/modal";
+import { api } from "@/lib/client/api";
 
 export function emptySheet(settings: AppSettings): Sheet {
   return {
@@ -71,20 +75,74 @@ export function SheetEditor({ sheet, onChange, products, settings, readOnly, err
   const updateCharge = (key: string, patch: Partial<SheetCharge>) =>
     onChange((s) => ({ ...s, charges: s.charges.map((x) => (x.key === key ? { ...x, ...patch } : x)) }));
 
-  const addProduct = (p: CatalogProduct) => {
-    const existing = sheet.items.find((i) => i.productId === p.id);
-    if (existing) {
-      updateItem(existing.key, { qty: existing.qty + 1 });
-      toast.toast({ title: `${p.code} already in the list`, body: `Quantity increased to ${fmtQty(existing.qty + 1)}.` });
-      return;
+  const user = useSession();
+  const { kits, mutate: mutateKits } = useKits();
+  const [drawer, setDrawer] = useState(false);
+  const [lastAdded, setLastAdded] = useState<string | null>(null);
+  const [flash, setFlash] = useState<Set<string>>(new Set());
+  const flashTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const [kitForm, setKitForm] = useState<{ name: string; description: string } | null>(null);
+  const [kitBusy, setKitBusy] = useState(false);
+  useEffect(() => () => clearTimeout(flashTimer.current), []);
+
+  const highlight = (keys: string[]) => {
+    setFlash(new Set(keys));
+    clearTimeout(flashTimer.current);
+    flashTimer.current = setTimeout(() => setFlash(new Set()), 1800);
+  };
+
+  /** Adds products (or increases quantities of ones already on the sheet). Returns the affected row keys. */
+  const addEntries = (entries: PickEntry[]): string[] => {
+    const keys: string[] = [];
+    const byProduct = new Map(sheet.items.filter((i) => i.productId).map((i) => [i.productId!, i]));
+    const bump = new Map<string, number>();
+    const fresh: SheetItem[] = [];
+    for (const { product: p, qty } of entries) {
+      const existing = byProduct.get(p.id);
+      if (existing) { bump.set(existing.key, (bump.get(existing.key) ?? 0) + qty); keys.push(existing.key); continue; }
+      const item: SheetItem = { key: newKey("i"), productId: p.id, code: p.code, description: p.description, detail: p.detail, supplier: p.supplier, unit: p.unit, unitPrice: p.priceExclVat, qty, vat: false };
+      byProduct.set(p.id, item);
+      fresh.push(item);
+      keys.push(item.key);
     }
-    onChange((s) => ({
-      ...s,
-      items: [
-        ...s.items,
-        { key: newKey("i"), productId: p.id, code: p.code, description: p.description, detail: p.detail, supplier: p.supplier, unit: p.unit, unitPrice: p.priceExclVat, qty: 1, vat: false },
-      ],
-    }));
+    onChange((s) => ({ ...s, items: [...s.items.map((i) => (bump.has(i.key) ? { ...i, qty: i.qty + bump.get(i.key)! } : i)), ...fresh] }));
+    highlight(keys);
+    return keys;
+  };
+
+  const addProduct = (p: CatalogProduct) => {
+    const [key] = addEntries([{ product: p, qty: 1 }]);
+    setLastAdded(key);
+  };
+
+  const addFromList = (entries: PickEntry[]) => {
+    const already = entries.filter((e) => inSheet.has(e.product.id)).length;
+    addEntries(entries);
+    setLastAdded(null);
+    toast.success(
+      `${entries.length} item${entries.length === 1 ? "" : "s"} added`,
+      already ? `${already} already on the sheet had their quantity increased.` : undefined,
+    );
+  };
+
+  const saveKit = async () => {
+    if (!kitForm) return;
+    const items = sheet.items.filter((i) => i.productId).map((i) => ({ code: i.code, qty: i.qty }));
+    if (!items.length) return toast.error("Only catalogue products can be saved in a list.");
+    const existing = kits.find((k) => k.name.toLowerCase() === kitForm.name.trim().toLowerCase());
+    if (existing) {
+      const r = await confirm({ title: `Replace the list “${existing.name}”?`, message: `It will be replaced with the ${items.length} products on this sheet, for everyone.`, confirmText: "Replace list", tone: "danger" });
+      if (!r.ok) return;
+    }
+    setKitBusy(true);
+    try {
+      const body = { name: kitForm.name, description: kitForm.description, items };
+      if (existing) await api(`/api/kits/${existing.id}`, { method: "PUT", body });
+      else await api("/api/kits", { body });
+      toast.success(existing ? "List updated" : "List saved", `${kitForm.name.trim()} · ${items.length} items`);
+      setKitForm(null);
+      mutateKits();
+    } catch (e) { toast.error(e, "Could not save the list"); } finally { setKitBusy(false); }
   };
 
   const addCustom = () =>
@@ -123,6 +181,8 @@ export function SheetEditor({ sheet, onChange, products, settings, readOnly, err
 
   const updatePrice = (i: SheetItem, p: CatalogProduct) => updateItem(i.key, { unitPrice: p.priceExclVat });
 
+  const lastItem = lastAdded ? sheet.items.find((i) => i.key === lastAdded) : undefined;
+  const inSheet = useMemo(() => new Set(sheet.items.map((i) => i.productId).filter((x): x is string => !!x)), [sheet.items]);
   const allKeys = sheet.items.map((i) => i.key);
   const selectedKeys = allKeys.filter((k) => selected.has(k));
   const allSelected = allKeys.length > 0 && selectedKeys.length === allKeys.length;
@@ -186,14 +246,37 @@ export function SheetEditor({ sheet, onChange, products, settings, readOnly, err
             title="Bill of materials"
             subtitle={`${sheet.items.length} item${sheet.items.length === 1 ? "" : "s"} · prices exclude VAT unless VAT is ticked`}
             actions={!readOnly && (
-              <Button variant="outline" size="sm" onClick={addCustom}>
-                <Plus className="h-4 w-4" /> Custom item
-              </Button>
+              <>
+                {user.role !== "FINANCE" && sheet.items.some((i) => i.productId) && (
+                  <Button variant="ghost" size="sm" onClick={() => setKitForm({ name: "", description: "" })} title="Save these products as a reusable system list">
+                    <BookmarkPlus className="h-4 w-4" /> Save as list
+                  </Button>
+                )}
+                <Button variant="outline" size="sm" onClick={addCustom}>
+                  <Plus className="h-4 w-4" /> Custom item
+                </Button>
+              </>
             )}
           />
           {!readOnly && (
             <div className="border-b border-line p-4">
-              <ProductPicker products={products} onPick={addProduct} categories={settings.categories} />
+              <ProductPicker products={products} onPick={addProduct} categories={settings.categories}>
+                <Button variant="outline" className="shrink-0" onClick={() => setDrawer(true)}>
+                  <ListChecks className="h-4 w-4" /> Material list
+                </Button>
+              </ProductPicker>
+              {lastItem && (
+                <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border border-success/30 bg-success-soft px-3 py-2 text-sm">
+                  <CheckCircle2 className="h-4 w-4 shrink-0 text-success" />
+                  <span className="min-w-0 flex-1 truncate">
+                    Added <span className="font-mono text-xs font-semibold text-brand">{lastItem.code}</span> {lastItem.description}
+                  </span>
+                  <span className="text-xs text-muted">Qty</span>
+                  <div className="w-24"><NumberField value={lastItem.qty} min={0.001} max={10000000} decimals={3} className="[&_input]:h-8" onChange={(v) => updateItem(lastItem.key, { qty: v ?? 1 })} /></div>
+                  <span className="num w-28 text-right font-semibold">{fmt(lineAmount(lastItem) + lineVat(lastItem, sheet.vatRate))}</span>
+                  <button className="rounded p-1 text-muted hover:text-fg" onClick={() => setLastAdded(null)} aria-label="Dismiss"><X className="h-4 w-4" /></button>
+                </div>
+              )}
             </div>
           )}
           {!readOnly && selectedKeys.length > 0 && (
@@ -238,7 +321,7 @@ export function SheetEditor({ sheet, onChange, products, settings, readOnly, err
                     const err = errors?.items?.[i.key];
                     const custom = !i.productId;
                     return (
-                      <tr key={i.key} className={cn("border-b border-line align-top last:border-0", selected.has(i.key) && "bg-brand-soft/60", err && "bg-danger-soft")}>
+                      <tr key={i.key} className={cn("border-b border-line align-top transition-colors duration-700 last:border-0", selected.has(i.key) && "bg-brand-soft/60", flash.has(i.key) && "bg-success-soft", err && "bg-danger-soft")}>
                         {!readOnly && (
                           <td className="px-4 py-3">
                             <Checkbox checked={selected.has(i.key)} onChange={(v) => setSelected((s) => { const n = new Set(s); if (v) n.add(i.key); else n.delete(i.key); return n; })} />
@@ -363,6 +446,29 @@ export function SheetEditor({ sheet, onChange, products, settings, readOnly, err
           </div>
         </Card>
       </div>
+
+      {!readOnly && (
+        <MaterialListDrawer open={drawer} onClose={() => setDrawer(false)} products={products} categories={settings.categories} onAdd={addFromList} inSheet={inSheet} />
+      )}
+      <Modal
+        open={!!kitForm}
+        onClose={() => setKitForm(null)}
+        title="Save as system list"
+        subtitle="Saves the catalogue products and quantities on this sheet so anyone can reuse them from Material list."
+        footer={<><Button variant="outline" onClick={() => setKitForm(null)}>Cancel</Button><Button onClick={saveKit} loading={kitBusy} disabled={!kitForm || kitForm.name.trim().length < 2}><BookmarkPlus className="h-4 w-4" /> Save list</Button></>}
+      >
+        {kitForm && (
+          <div className="space-y-4">
+            <Field label="List name" required hint={kits.length ? `Existing: ${kits.map((k) => k.name).join(", ")}. Use the same name to replace a list.` : undefined}>
+              <Input value={kitForm.name} maxLength={60} placeholder="e.g. 8 kW Huawei hybrid" onChange={(e) => setKitForm({ ...kitForm, name: e.target.value })} data-autofocus />
+            </Field>
+            <Field label="Description (optional)">
+              <Input value={kitForm.description} maxLength={300} onChange={(e) => setKitForm({ ...kitForm, description: e.target.value })} />
+            </Field>
+            <p className="text-xs text-muted">{sheet.items.filter((i) => i.productId).length} products will be saved. Custom items are not included.</p>
+          </div>
+        )}
+      </Modal>
 
       {/* Pricing summary */}
       <aside className="space-y-6 xl:sticky xl:top-20 xl:self-start">
