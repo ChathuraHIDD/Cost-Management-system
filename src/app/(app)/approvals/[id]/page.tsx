@@ -2,7 +2,7 @@
 /* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
 import { use, useEffect, useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
+
 import useSWR from "swr";
 import { ArrowLeft, BadgeCheck, Lock, Printer, RotateCcw, Save, ThumbsDown } from "lucide-react";
 import { api, fetcher } from "@/lib/client/api";
@@ -32,7 +32,6 @@ type Approval = {
 
 export default function ApprovalReviewPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
-  const router = useRouter();
   const confirm = useConfirm();
   const toast = useToast();
   const { fmt } = useCurrency();
