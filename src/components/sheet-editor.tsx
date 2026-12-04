@@ -128,7 +128,7 @@ export function SheetEditor({ sheet, onChange, products, settings, readOnly, err
   const allSelected = allKeys.length > 0 && selectedKeys.length === allKeys.length;
 
   return (
-    <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
+    <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
       <div className="min-w-0 space-y-6">
         {/* Customer & system */}
         <Card>
@@ -214,7 +214,7 @@ export function SheetEditor({ sheet, onChange, products, settings, readOnly, err
             </div>
           ) : (
             <div className="scroll-thin overflow-x-auto">
-              <table className="w-full min-w-[860px] text-sm">
+              <table className="w-full min-w-[720px] text-sm">
                 <thead>
                   <tr className="border-b border-line bg-surface-2 text-left text-[11px] font-semibold uppercase tracking-wide text-muted">
                     {!readOnly && (
@@ -224,10 +224,10 @@ export function SheetEditor({ sheet, onChange, products, settings, readOnly, err
                     )}
                     <th className="w-8 px-2 py-2.5">#</th>
                     <th className="px-2 py-2.5">Item</th>
-                    <th className="w-40 px-2 py-2.5 text-right">Unit price</th>
-                    <th className="w-24 px-2 py-2.5 text-right">Qty</th>
-                    <th className="w-20 px-2 py-2.5 text-center">VAT</th>
-                    <th className="w-36 px-2 py-2.5 text-right">Amount</th>
+                    <th className="w-36 px-2 py-2.5 text-right">Unit price</th>
+                    <th className="w-20 px-2 py-2.5 text-right">Qty</th>
+                    <th className="w-12 px-1 py-2.5 text-center">VAT</th>
+                    <th className="w-32 px-2 py-2.5 text-right">Amount</th>
                     {!readOnly && <th className="w-10 px-2 py-2.5" />}
                   </tr>
                 </thead>
@@ -281,10 +281,10 @@ export function SheetEditor({ sheet, onChange, products, settings, readOnly, err
                             <NumberField value={i.qty} min={0.001} max={10000000} decimals={3} className="[&_input]:h-9" onChange={(v) => updateItem(i.key, { qty: v ?? 1 })} />
                           )}
                         </td>
-                        <td className="px-2 py-3 text-center">
+                        <td className="px-1 py-3 text-center">
                           <Checkbox checked={i.vat} disabled={readOnly} onChange={(v) => updateItem(i.key, { vat: v })} />
                         </td>
-                        <td className="num px-2 py-3 text-right">
+                        <td className="num whitespace-nowrap px-2 py-3 text-right">
                           <div className="font-semibold">{fmt(lineAmount(i) + lineVat(i, sheet.vatRate))}</div>
                           {i.vat && <div className="text-[11px] text-muted">incl. VAT {fmt(lineVat(i, sheet.vatRate))}</div>}
                         </td>

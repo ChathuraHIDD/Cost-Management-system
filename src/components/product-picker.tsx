@@ -27,6 +27,7 @@ function score(p: CatalogProduct, terms: string[]): number {
     if (code === t) s += 100;
     else if (code.startsWith(t)) s += 40;
     else if (desc.startsWith(t)) s += 25;
+    else if (new RegExp(`(^|[\\s(/-])${t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`).test(desc)) s += 20;
     else if (code.includes(t)) s += 15;
     else s += 5;
   }
@@ -51,7 +52,7 @@ export function ProductPicker({ products, onPick, categories, disabled }: { prod
     return pool
       .map((p) => ({ p, s: score(p, terms) }))
       .filter((x) => x.s >= 0)
-      .sort((a, b) => b.s - a.s || a.p.code.localeCompare(b.p.code))
+      .sort((a, b) => b.s - a.s || a.p.description.length - b.p.description.length || a.p.code.localeCompare(b.p.code))
       .slice(0, 80)
       .map((x) => x.p);
   }, [products, q, cat]);

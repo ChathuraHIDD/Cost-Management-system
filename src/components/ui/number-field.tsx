@@ -7,9 +7,10 @@ import { round2 } from "@/lib/calc";
 
 type Base = Omit<InputHTMLAttributes<HTMLInputElement>, "value" | "onChange" | "type" | "min" | "max">;
 
-function toText(v: number | null, decimals?: number) {
+function toText(v: number | null, decimals?: number, pretty = false) {
   if (v === null || !Number.isFinite(v)) return "";
-  return decimals === undefined ? String(v) : String(Number(v.toFixed(decimals)));
+  const n = decimals === undefined ? v : Number(v.toFixed(decimals));
+  return pretty ? n.toLocaleString("en-US", { maximumFractionDigits: decimals ?? 6 }) : String(n);
 }
 
 function parse(text: string): number | null {
@@ -36,11 +37,11 @@ export function NumberField({
   suffix?: string;
   invalid?: boolean;
 }) {
-  const [text, setText] = useState(() => toText(value, decimals));
+  const [text, setText] = useState(() => toText(value, decimals, true));
   const focused = useRef(false);
 
   useEffect(() => {
-    if (!focused.current) setText(toText(value, decimals));
+    if (!focused.current) setText(toText(value, decimals, true));
   }, [value, decimals]);
 
   const commit = (t: string, final: boolean) => {
@@ -80,7 +81,9 @@ export function NumberField({
         value={text}
         onFocus={(e) => {
           focused.current = true;
-          e.currentTarget.select();
+          const el = e.currentTarget;
+          setText(toText(value, decimals));
+          requestAnimationFrame(() => el.select());
           rest.onFocus?.(e);
         }}
         onChange={(e) => {
@@ -92,6 +95,10 @@ export function NumberField({
         onBlur={(e) => {
           focused.current = false;
           commit(text, true);
+          setText((t) => {
+            const n = parse(t);
+            return n === null || Number.isNaN(n) ? t : toText(n, decimals, true);
+          });
           rest.onBlur?.(e);
         }}
         onKeyDown={(e) => {

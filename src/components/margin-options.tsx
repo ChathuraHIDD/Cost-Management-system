@@ -43,9 +43,9 @@ export function MarginOptions({
           </span>
         </div>
         {extra ?? <div className="num mt-1 text-lg font-semibold">{m.toFixed(1)}%</div>}
-        <dl className={cn("mt-2 space-y-1 text-xs", compact && "mt-1.5")}>
-          <div className="flex justify-between gap-2"><dt className="text-muted">Sales price</dt><dd className="num font-semibold">{fmt(o.sellingPrice, { decimals: 0 })}</dd></div>
-          <div className="flex justify-between gap-2"><dt className="text-muted">Profit</dt><dd className="num font-medium text-success">{fmt(o.profit, { decimals: 0 })}</dd></div>
+        <dl className={cn("mt-2 text-xs", compact ? "space-y-1.5" : "space-y-1")}>
+          <div className={cn(compact ? "" : "flex justify-between gap-2")}><dt className="text-muted">Sales price</dt><dd className="num font-semibold">{fmt(o.sellingPrice, { decimals: 0 })}</dd></div>
+          <div className={cn(compact ? "" : "flex justify-between gap-2")}><dt className="text-muted">Profit</dt><dd className="num font-medium text-success">{fmt(o.profit, { decimals: 0 })}</dd></div>
           {!compact && <div className="flex justify-between gap-2"><dt className="text-muted">Markup</dt><dd className="num">{o.markupPct.toFixed(2)}%</dd></div>}
         </dl>
       </div>
