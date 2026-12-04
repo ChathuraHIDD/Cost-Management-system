@@ -21,16 +21,17 @@ export const Select = forwardRef<HTMLSelectElement, SelectHTMLAttributes<HTMLSel
   );
 });
 
-export function Field({ label, hint, error, children, className, required }: { label: string; hint?: ReactNode; error?: string | null; children: ReactNode; className?: string; required?: boolean }) {
+/** Labelled form field. Use as="div" when the content has its own buttons or a canvas (a <label> would forward clicks). */
+export function Field({ label, hint, error, children, className, required, as: Tag = "label" }: { label: string; hint?: ReactNode; error?: string | null; children: ReactNode; className?: string; required?: boolean; as?: "label" | "div" }) {
   return (
-    <label className={cn("block", className)}>
+    <Tag className={cn("block", className)}>
       <span className="mb-1.5 block text-xs font-medium text-muted">
         {label}
         {required && <span className="ml-0.5 text-danger">*</span>}
       </span>
       {children}
       {error ? <span className="mt-1 block text-xs text-danger">{error}</span> : hint ? <span className="mt-1 block text-xs text-muted">{hint}</span> : null}
-    </label>
+    </Tag>
   );
 }
 

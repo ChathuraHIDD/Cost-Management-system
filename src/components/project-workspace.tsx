@@ -294,7 +294,7 @@ export function ProjectWorkspace({ id }: { id?: string }) {
         <Field label="Note for the Finance Director (optional)">
           <Textarea value={note} onChange={(e) => setNote(e.target.value)} maxLength={1000} rows={3} placeholder="Anything the approver should know…" />
         </Field>
-        <Field label="Your signature" required className="mt-4">
+        <Field label="Your signature" required className="mt-4" as="div">
           <span className="block">{submitOpen && <SignatureInput onChange={setSig} save={saveSig} onSaveChange={setSaveSig} />}</span>
         </Field>
         <p className="mt-3 text-xs text-muted">Your signature appears as “Prepared by” on the cost report. The cost sheet will be locked until a decision is made. You can withdraw the request at any time before then.</p>

@@ -231,7 +231,7 @@ export default function ApprovalReviewPage({ params }: { params: Promise<{ id: s
           <Field label="Approved by" required><Input value={signName} onChange={(e) => setSignName(e.target.value)} maxLength={80} /></Field>
           <Field label="Title"><Input value={signTitle} onChange={(e) => setSignTitle(e.target.value)} maxLength={80} /></Field>
         </div>
-        <Field label="Signature" required className="mt-4"><span className="block">{approveOpen && <SignatureInput onChange={setSig} save={saveSig} onSaveChange={setSaveSig} />}</span></Field>
+        <Field label="Signature" required className="mt-4" as="div"><span className="block">{approveOpen && <SignatureInput onChange={setSig} save={saveSig} onSaveChange={setSaveSig} />}</span></Field>
         <Field label="Remarks for the engineer (optional)" className="mt-4">
           <Textarea value={remarks} onChange={(e) => setRemarks(e.target.value)} maxLength={1000} rows={2} />
         </Field>
