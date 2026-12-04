@@ -48,7 +48,7 @@ export const sheetSchema = z.object({
   notes: str(4000).default(""),
 });
 
-export const reasonSchema = z.string().trim().min(3, "Please give a reason (at least 3 characters)").max(500);
+export const reasonSchema = z.string({ error: "Please give a reason" }).trim().min(3, "Please give a reason (at least 3 characters)").max(500);
 
 export const passwordSchema = z
   .string()

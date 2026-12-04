@@ -1,3 +1,4 @@
+/* eslint-disable @next/next/no-img-element */
 import { Logo } from "@/components/logo";
 import { ShieldCheck, Sun, Zap } from "lucide-react";
 

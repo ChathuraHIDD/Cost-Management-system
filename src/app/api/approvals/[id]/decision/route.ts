@@ -59,7 +59,8 @@ export const POST = route<IdCtx>(async (req, { params }) => {
         },
       });
       if (claimed.count === 0) throw new HttpError(409, "This request has already been decided.");
-      await tx.project.update({ where: { id: a.projectId }, data: { status: "APPROVED", decidedAt: now } });
+      // listings show the signed-off price; the engineer's own sheet is left untouched
+      await tx.project.update({ where: { id: a.projectId }, data: { status: "APPROVED", decidedAt: now, sellingPrice: totals.grandTotal } });
       await notify(tx, [a.project.ownerId], {
         title: `Approved: ${a.project.refNo}`,
         body: `${a.project.customerName} was approved by ${input.signatoryName}.`,
