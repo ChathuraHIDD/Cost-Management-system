@@ -92,29 +92,39 @@ export async function parsePriceList(data: Uint8Array, catalog: CatalogRef[], va
 
   lines.forEach((cells, idx) => {
     const text = cells.map((c) => c.text).join("  ");
-    const numCells = cells.filter((c) => NUM_CELL.test(c.text));
-    const textCells = cells.filter((c) => !NUM_CELL.test(c.text));
-    if (!numCells.length || !textCells.length) return;
-    const head = textCells.map((c) => c.text).join(" ");
-    if (SKIP.test(head.trim())) return;
+    // numbers are read from the end of the line: [qty] [unit price] [amount]
+    const tokens = cells.flatMap((c) => c.text.split(/\s+/)).filter(Boolean);
+    const nums: number[] = [];
+    let end = tokens.length;
+    while (end > 0) {
+      const t = tokens[end - 1];
+      if (/^(rs\.?|lkr|\$)$/i.test(t)) { end--; continue; }
+      if (!NUM_CELL.test(t)) break;
+      nums.unshift(toNum(t));
+      end--;
+    }
+    const headTokens = tokens.slice(0, end);
+    if (!nums.length || !headTokens.length) return;
+    const head = headTokens.join(" ");
+    if (SKIP.test(head.trim()) || !/[a-z]/i.test(head)) return;
 
-    // exact code: any token or adjacent token pair that is a known product code
-    const tokens = head.split(/\s+/);
+    // exact code: any token or adjacent token pair on the line that is a known product code
     let product: CatalogRef | undefined;
     let code = "";
     for (let i = 0; i < tokens.length && !product; i++) {
-      for (const cand of [tokens[i], tokens[i] + (tokens[i + 1] ?? "")]) {
+      const pair = tokens[i + 1] !== undefined ? [`${tokens[i]} ${tokens[i + 1]}`] : [];
+      for (const cand of [tokens[i], ...pair]) {
         const hit = byCode.get(normCode(cand.replace(/[,;:]+$/, "")));
-        if (hit) { product = hit; code = cand === tokens[i] ? tokens[i] : `${tokens[i]} ${tokens[i + 1]}`; break; }
+        if (hit) { product = hit; code = cand; break; }
       }
     }
-    if (!product && /^[A-Z0-9][A-Z0-9.\-/']{2,29}$/.test(tokens[0]) && tokens.length > 1) code = tokens[0];
+    if (!product && /^[A-Z0-9][A-Z0-9.\-/']{2,29}$/.test(headTokens[0]) && /\d/.test(headTokens[0]) && headTokens.length > 1) code = headTokens[0];
 
     let description = head;
-    if (code) description = description.replace(code, "").trim();
+    if (code && description.startsWith(code)) description = description.slice(code.length);
     description = description.replace(/^[\s\-–:|.]+|[\s\-–:|]+$/g, "");
 
-    const { price, vatPair } = pickPrice(numCells.map((c) => toNum(c.text)), vatRate);
+    const { price, vatPair } = pickPrice(nums, vatRate);
     if (price === null) return;
 
     let match: ImportRow["match"] = product ? "code" : null;
