@@ -42,6 +42,15 @@ Initial accounts (created on first deploy only, never overwritten):
 6. **Engineer receives** the decision: the signed approved document, or the decline reason to revise & resubmit.
 7. **Reports** — printable A4 cost summary / quotation with logo, signature and APPROVED stamp (Print → Save as PDF).
 
+8. **Material list & system lists** — add many products at once from a side panel, or from predefined
+   lists (5 kW, 10 kW, or any list saved with *Save as list*).
+9. **Supplier PDF import** — *Products → Import price list (PDF)* reads a digital price list in memory (never stored),
+   matches lines to item codes, and updates prices only after you review and approve.
+10. **Signatures** — engineers sign when sending for approval and the Finance Director signs when approving
+    (draw, upload an image, or reuse the signature saved under *Account*). Both appear on the report.
+11. **Reset system data** (admin, *System settings*) — removes all projects, approvals, notifications and the audit log
+    before going live; user accounts are kept. Optionally restores the original product list.
+
 Also included: light/dark theme, LKR ↔ USD switch (live rate with manual fallback — every amount in the
 app and reports converts), notifications, account lockout after 5 failed sign-ins, audit log of all actions,
 CSV exports, optimistic-concurrency protection against overwriting someone else's changes.

@@ -38,3 +38,25 @@ export async function ensureDefaultKits(db: Db): Promise<number> {
   }
   return n;
 }
+
+/**
+ * Clears test data (admin "Reset system data"). Run inside a transaction.
+ * Keeps users, saved signatures and settings. Project numbering restarts at 0001.
+ */
+export async function resetSystemData(tx: Prisma.TransactionClient, resetProducts: boolean) {
+  const notifications = await tx.notification.deleteMany({});
+  const approvals = await tx.approvalRequest.deleteMany({});
+  await tx.projectItem.deleteMany({});
+  const projects = await tx.project.deleteMany({});
+  await tx.auditLog.deleteMany({});
+  await tx.$executeRawUnsafe(`ALTER SEQUENCE "Project_seq_seq" RESTART WITH 1`);
+  let products = 0;
+  if (resetProducts) {
+    await tx.productHistory.deleteMany({});
+    await tx.product.deleteMany({});
+    products = await importDefaultCatalogue(tx);
+    await tx.kit.deleteMany({});
+    await ensureDefaultKits(tx);
+  }
+  return { projects: projects.count, approvals: approvals.count, notifications: notifications.count, products };
+}
